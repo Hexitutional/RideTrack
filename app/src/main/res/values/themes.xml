@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Window colours match the Compose dark scheme so there is no white flash
+         between process start and first frame. -->
+    <style name="Theme.RideTrack" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ridetrack_background</item>
+        <item name="android:statusBarColor">@color/ridetrack_background</item>
+        <item name="android:navigationBarColor">@color/ridetrack_background</item>
+        <item name="android:colorAccent">@color/ridetrack_accent</item>
+    </style>
+
+</resources>

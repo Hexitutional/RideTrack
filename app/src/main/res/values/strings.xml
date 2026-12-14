@@ -1,0 +1,130 @@
+<resources>
+    <string name="app_name">RideTrack</string>
+
+    <string name="nav_map">Map</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="placeholder_body">Coming soon</string>
+
+    <string name="permissions_step">Step %1$d of %2$d</string>
+    <string name="permissions_location_title">Share your location</string>
+    <string name="permissions_location_body">RideTrack shows your position on the map and records the route you ride. Android will ask which option you want — &quot;While using the app&quot; is enough to start.</string>
+    <string name="permissions_notifications_title">Allow ride notifications</string>
+    <string name="permissions_notifications_body">While a ride is recording, the app must show a permanent notification. Android only allows that with your permission.</string>
+    <string name="permissions_background_title">Record with the screen off</string>
+    <string name="permissions_background_body">Location access set to &quot;Allow all the time&quot; keeps recording while your phone stays in your pocket. This one is set in system settings, not in a popup.</string>
+    <string name="permissions_allow">Allow</string>
+    <string name="permissions_open_settings">Open settings</string>
+    <string name="permissions_not_now">Not now</string>
+    <string name="permissions_blocked_body">This permission is switched off for RideTrack. Turn it on in system settings, then come back.</string>
+
+    <string name="map_speed_unit">km/h</string>
+    <string name="map_speed_unavailable">—</string>
+    <string name="map_zoom_in">Zoom in</string>
+    <string name="map_zoom_out">Zoom out</string>
+    <string name="map_recenter">Center on my location</string>
+    <string name="map_attribution">© OpenStreetMap contributors</string>
+    <string name="map_location_off_title">Location is off</string>
+    <string name="map_location_off_body">Turn on location access in system settings so RideTrack can show where you are.</string>
+
+    <string name="record_start">Start ride</string>
+    <string name="record_stop">Stop ride</string>
+
+    <string name="tracking_channel_name">Ride recording</string>
+    <string name="tracking_channel_description">Shown while a ride is being recorded</string>
+    <string name="tracking_notification_title">Recording ride</string>
+    <string name="tracking_notification_text">RideTrack is recording your route</string>
+    <string name="tracking_notification_stop">Stop</string>
+
+    <string name="hud_time">Time</string>
+    <string name="hud_distance">Distance</string>
+    <string name="hud_avg">Avg</string>
+    <string name="hud_max">Max</string>
+    <string name="hud_distance_format">%1$.1f km</string>
+    <string name="hud_speed_format">%1$d km/h</string>
+    <string name="hud_lean">Lean</string>
+    <string name="hud_g">G</string>
+    <string name="hud_lean_right_format">%1$d° R</string>
+    <string name="hud_lean_left_format">%1$d° L</string>
+    <string name="hud_g_format">%1$.1f g</string>
+
+    <string name="settings_calibration_title">Lean angle calibration</string>
+    <string name="settings_calibration_body">Lean angle only means something if RideTrack knows what upright looks like on your mount. Mount the phone upright in portrait, facing you. Stand the bike upright and hold still, then tap Calibrate.</string>
+    <string name="settings_calibrated">Calibrated</string>
+    <string name="settings_not_calibrated">Not calibrated yet — lean angles use a default reference</string>
+    <string name="settings_calibrate_button">Calibrate while upright</string>
+
+    <string name="history_empty">No rides yet. Start recording from the Map tab.</string>
+    <string name="history_row_meta">%1$s · %2$s</string>
+    <string name="detail_back">Back</string>
+    <string name="detail_title">Ride</string>
+    <string name="detail_not_found">Ride not found</string>
+    <string name="detail_export">Export GPX</string>
+    <string name="detail_export_success">GPX file saved</string>
+    <string name="detail_export_failure">Could not save the GPX file</string>
+
+    <string name="music_play">Play</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_previous">Previous track</string>
+    <string name="music_next">Next track</string>
+    <string name="music_unknown_title">Unknown track</string>
+
+    <string name="settings_music_title">Music controls</string>
+    <string name="settings_music_body">RideTrack can show play/pause buttons for whichever app is playing music. It reads only the media session — track name and play state — never notification content. Android controls this through Notification access.</string>
+    <string name="settings_music_granted">Notification access granted</string>
+    <string name="settings_music_not_granted">Notification access not granted</string>
+    <string name="settings_music_open_settings">Open notification access settings</string>
+
+    <string name="chart_speed">Speed</string>
+    <string name="chart_speed_summary">max %1$d km/h</string>
+    <string name="chart_lean">Lean angle</string>
+    <string name="chart_lean_summary">L %1$d° · R %2$d°</string>
+    <string name="chart_lean_right_limit">90° R</string>
+    <string name="chart_lean_zero">0°</string>
+    <string name="chart_lean_left_limit">90° L</string>
+    <string name="chart_g">G-force</string>
+    <string name="chart_g_summary">max %1$.1f g</string>
+    <string name="chart_altitude">Altitude</string>
+    <string name="chart_altitude_summary">max %1$d m</string>
+    <string name="chart_no_attitude_data">Lean angle and G-force were not recorded for this ride.</string>
+
+    <string name="ride_mode_road">Road</string>
+    <string name="ride_mode_track">Track</string>
+
+    <string name="settings_bikes_title">Your bikes</string>
+    <string name="settings_bikes_body">Add the bikes you ride, then pick one when you start recording. Details stay on this device.</string>
+    <string name="settings_bikes_empty">No bikes yet.</string>
+    <string name="settings_bikes_add">Add bike</string>
+    <string name="bike_editor_title_add">Add bike</string>
+    <string name="bike_editor_title_edit">Edit bike</string>
+    <string name="bike_field_model">Bike model</string>
+    <string name="bike_field_tyres">Tyres</string>
+    <string name="bike_field_engine">Engine capacity (cc)</string>
+    <string name="bike_save">Save</string>
+    <string name="bike_cancel">Cancel</string>
+    <string name="bike_edit">Edit bike</string>
+    <string name="bike_delete">Delete bike</string>
+    <string name="bike_delete_title">Delete this bike?</string>
+    <string name="bike_delete_body">Rides recorded with it are kept, just without a bike attached.</string>
+    <string name="bike_delete_confirm">Delete</string>
+    <string name="bike_engine_format">%1$d cc</string>
+    <string name="bike_tyres_format">Tyres: %1$s</string>
+
+    <string name="ride_setup_title">Start a ride</string>
+    <string name="ride_setup_mode">Mode</string>
+    <string name="ride_setup_bike">Bike</string>
+    <string name="ride_setup_no_bikes">No bikes added yet — add one in Settings.</string>
+    <string name="ride_setup_start">Start</string>
+    <string name="ride_setup_cancel">Cancel</string>
+    <string name="ride_countdown_ready">Get ready</string>
+
+    <string name="detail_mode">Mode</string>
+    <string name="detail_bike">Bike</string>
+    <string name="detail_tyres">Tyres</string>
+    <string name="detail_engine">Engine</string>
+    <string name="detail_engine_format">%1$d cc</string>
+    <string name="detail_delete">Delete ride</string>
+    <string name="detail_delete_title">Delete this ride?</string>
+    <string name="detail_delete_body">This removes the route, stats and charts for this ride from this device. It cannot be undone.</string>
+</resources>
