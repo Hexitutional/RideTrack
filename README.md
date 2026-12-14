@@ -67,3 +67,7 @@ All ride data is stored locally in a Room database. Nothing leaves the device un
 - Location fixes are throttled by Android's stationary detection (~7 s cadence while stopped).
 - The music mini-player controls whatever media session is active; apps that restrict background playback (e.g. free-tier streaming services) may refuse the commands.
 - Map tiles/styles require a network connection (OpenFreeMap; attribution is shown on the map and in history previews).
+
+## License
+
+MIT — see [LICENSE](LICENSE).
