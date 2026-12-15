@@ -72,6 +72,24 @@ class AttitudeCalculatorTest {
     }
 
     @Test
+    fun averagedRollSmoothsNoisySamples() {
+        val twelve = Math.toRadians(12.0)
+        val eight = Math.toRadians(8.0)
+        val roll = AttitudeCalculator.averagedRollDegrees(
+            xTotal = (-g * (sin(twelve) + sin(eight))).toFloat(),
+            yTotal = (g * (cos(twelve) + cos(eight))).toFloat(),
+            sampleCount = 2
+        )
+
+        assertEquals(10f, roll!!, 0.1f)
+    }
+
+    @Test
+    fun averagedRollIsNullWithoutSamples() {
+        assertEquals(null, AttitudeCalculator.averagedRollDegrees(0f, 0f, 0))
+    }
+
+    @Test
     fun sampleCombinesLeanAndG() {
         val leanRadians = Math.toRadians(20.0)
         val sample = AttitudeCalculator.sample(

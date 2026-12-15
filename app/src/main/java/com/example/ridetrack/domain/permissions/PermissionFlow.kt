@@ -11,18 +11,13 @@ object PermissionFlow {
     /** Android 13, where posting a notification requires a runtime permission. */
     const val NOTIFICATIONS_SDK = 33
 
-    /** Android 10, where `ACCESS_BACKGROUND_LOCATION` was introduced. */
-    const val BACKGROUND_LOCATION_SDK = 29
-
     /**
      * The steps that apply on the given platform version. Notifications do not exist
-     * below Android 13 and background location below Android 10, so asking there would
-     * be a no-op or a straight denial.
+     * below Android 13, so asking there would be a no-op or a straight denial.
      */
     fun stepsFor(sdkInt: Int): List<PermissionStep> = buildList {
         add(PermissionStep.Location)
         if (sdkInt >= NOTIFICATIONS_SDK) add(PermissionStep.Notifications)
-        if (sdkInt >= BACKGROUND_LOCATION_SDK) add(PermissionStep.BackgroundLocation)
     }
 
     /**

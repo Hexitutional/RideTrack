@@ -13,10 +13,6 @@
          notification without this. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Android 10+: keeps recording while the screen is off. Only requested after
-         foreground location is granted, from its own explanation step. -->
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
-
     <!-- Ride recording runs in a foreground service so Android does not kill location
          collection when the app is backgrounded. The location-typed permission is
          required from Android 14 alongside the service's foregroundServiceType. -->

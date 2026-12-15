@@ -6,11 +6,15 @@ import com.example.ridetrack.data.bike.BikeRepository
 import com.example.ridetrack.data.location.LocationRepository
 import com.example.ridetrack.data.permissions.PermissionsRepository
 import com.example.ridetrack.data.ride.RideRepository
+import com.example.ridetrack.domain.model.AccelerometerReading
 import com.example.ridetrack.domain.model.Bike
 import com.example.ridetrack.domain.model.GeoPoint
 import com.example.ridetrack.domain.model.LocationFix
 import com.example.ridetrack.domain.model.RideMode
 import com.example.ridetrack.domain.permissions.PermissionStep
+import com.example.ridetrack.sensors.AccelerometerRepository
+import com.example.ridetrack.sensors.AttitudeCalculator
+import com.example.ridetrack.sensors.CalibrationStore
 import com.example.ridetrack.service.TrackingController
 import com.example.ridetrack.service.TrackingState
 import com.example.ridetrack.service.TrackingStateHolder
@@ -72,7 +76,9 @@ class MapViewModel @Inject constructor(
     private val trackingController: TrackingController,
     private val trackingStateHolder: TrackingStateHolder,
     private val rideRepository: RideRepository,
-    private val bikeRepository: BikeRepository
+    private val bikeRepository: BikeRepository,
+    private val accelerometerRepository: AccelerometerRepository,
+    private val calibrationStore: CalibrationStore
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -97,6 +103,10 @@ class MapViewModel @Inject constructor(
 
     private val _setupState = MutableStateFlow<RideSetupState>(RideSetupState.Hidden)
     val setupState: StateFlow<RideSetupState> = _setupState.asStateFlow()
+
+    private var calibrationXTotal = 0f
+    private var calibrationYTotal = 0f
+    private var calibrationSampleCount = 0
 
     init {
         viewModelScope.launch {
@@ -179,11 +189,23 @@ class MapViewModel @Inject constructor(
 
     fun onSetupConfirm() {
         val choosing = _setupState.value as? RideSetupState.Choosing ?: return
+        resetCalibrationSamples()
         _setupState.value = RideSetupState.Countdown(
             mode = choosing.mode,
             bikeId = choosing.selectedBikeId,
             secondsLeft = COUNTDOWN_SECONDS
         )
+    }
+
+    /** Cold accelerometer stream collected only while the start countdown is visible. */
+    fun calibrationReadings(): Flow<AccelerometerReading> = accelerometerRepository.readings()
+
+    /** Accumulates upright samples during the countdown so the saved offset is smooth. */
+    fun onCalibrationReading(reading: AccelerometerReading) {
+        if (_setupState.value !is RideSetupState.Countdown) return
+        calibrationXTotal += reading.x
+        calibrationYTotal += reading.y
+        calibrationSampleCount++
     }
 
     /** Called once per second by the screen while the countdown is visible. */
@@ -192,6 +214,12 @@ class MapViewModel @Inject constructor(
         if (countdown.secondsLeft > 1) {
             _setupState.value = countdown.copy(secondsLeft = countdown.secondsLeft - 1)
         } else {
+            AttitudeCalculator.averagedRollDegrees(
+                calibrationXTotal,
+                calibrationYTotal,
+                calibrationSampleCount
+            )?.let(calibrationStore::saveLeanOffset)
+            resetCalibrationSamples()
             bikeRepository.lastUsedBikeId = countdown.bikeId
             trackingController.startTracking(countdown.mode, countdown.bikeId)
             _setupState.value = RideSetupState.Hidden
@@ -199,7 +227,14 @@ class MapViewModel @Inject constructor(
     }
 
     fun onSetupCancelled() {
+        resetCalibrationSamples()
         _setupState.value = RideSetupState.Hidden
+    }
+
+    private fun resetCalibrationSamples() {
+        calibrationXTotal = 0f
+        calibrationYTotal = 0f
+        calibrationSampleCount = 0
     }
 
     companion object {

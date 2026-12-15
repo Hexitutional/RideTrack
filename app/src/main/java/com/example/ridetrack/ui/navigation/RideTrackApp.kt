@@ -53,7 +53,6 @@ fun RideTrackApp(
             PermissionsScreen(
                 step = step,
                 steps = permissions.steps,
-                sdkInt = permissions.sdkInt,
                 onCheck = permissionsViewModel::refresh,
                 onSkip = { permissionsViewModel.skip(step) }
             )

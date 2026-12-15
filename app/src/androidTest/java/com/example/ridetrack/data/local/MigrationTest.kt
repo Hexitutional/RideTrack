@@ -29,7 +29,13 @@ class MigrationTest {
         createV1Database(context.getDatabasePath(databaseName))
 
         val room = Room.databaseBuilder(context, RideTrackDatabase::class.java, databaseName)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(
+                MIGRATION_1_2,
+                MIGRATION_2_3,
+                MIGRATION_3_4,
+                MIGRATION_4_5,
+                MIGRATION_5_6
+            )
             .build()
         try {
             val ride = runBlocking { room.rideDao().getRide(1L) }!!
@@ -58,7 +64,13 @@ class MigrationTest {
         createV2Database(context.getDatabasePath(databaseName))
 
         val room = Room.databaseBuilder(context, RideTrackDatabase::class.java, databaseName)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(
+                MIGRATION_1_2,
+                MIGRATION_2_3,
+                MIGRATION_3_4,
+                MIGRATION_4_5,
+                MIGRATION_5_6
+            )
             .build()
         try {
             val ride = runBlocking { room.rideDao().getRide(1L) }!!
@@ -95,6 +107,60 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migratesFrom4ToCurrentPreservingStoredLeanSign() {
+        val databaseName = "migration-4-5-test.db"
+        context.deleteDatabase(databaseName)
+        createAttitudeDatabase(context.getDatabasePath(databaseName), version = 4)
+
+        val room = Room.databaseBuilder(context, RideTrackDatabase::class.java, databaseName)
+            .addMigrations(
+                MIGRATION_1_2,
+                MIGRATION_2_3,
+                MIGRATION_3_4,
+                MIGRATION_4_5,
+                MIGRATION_5_6
+            )
+            .build()
+        try {
+            val points = runBlocking { room.rideDao().getPoints(1L) }
+            assertEquals(2, points.size)
+            assertEquals(12f, points.first().leanAngleDegrees!!, 0.001f)
+            assertNull(points.last().leanAngleDegrees)
+            assertEquals(1.1f, points.first().gForce!!, 0.001f)
+        } finally {
+            room.close()
+            context.deleteDatabase(databaseName)
+        }
+    }
+
+    @Test
+    fun migratesFrom5To6NegatingStoredLeanAngles() {
+        val databaseName = "migration-5-6-test.db"
+        context.deleteDatabase(databaseName)
+        createAttitudeDatabase(context.getDatabasePath(databaseName), version = 5)
+
+        val room = Room.databaseBuilder(context, RideTrackDatabase::class.java, databaseName)
+            .addMigrations(
+                MIGRATION_1_2,
+                MIGRATION_2_3,
+                MIGRATION_3_4,
+                MIGRATION_4_5,
+                MIGRATION_5_6
+            )
+            .build()
+        try {
+            val points = runBlocking { room.rideDao().getPoints(1L) }
+            assertEquals(2, points.size)
+            assertEquals(-12f, points.first().leanAngleDegrees!!, 0.001f)
+            assertNull(points.last().leanAngleDegrees)
+            assertEquals(1.1f, points.first().gForce!!, 0.001f)
+        } finally {
+            room.close()
+            context.deleteDatabase(databaseName)
+        }
+    }
+
     private fun createV1Database(file: File) = createLegacyDatabase(file, version = 1, hash = V1_HASH) {
         it.execSQL(
             "CREATE TABLE IF NOT EXISTS `rides` (" +
@@ -104,6 +170,62 @@ class MigrationTest {
         it.execSQL(
             "INSERT INTO rides (id, startedAtMillis, endedAtMillis) VALUES (1, 1000, 8000)"
         )
+    }
+
+    private fun createAttitudeDatabase(file: File, version: Int) {
+        file.parentFile?.mkdirs()
+        val db = SQLiteDatabase.openOrCreateDatabase(file, null)
+        try {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `rides` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`startedAtMillis` INTEGER NOT NULL, `endedAtMillis` INTEGER, " +
+                    "`distanceMeters` REAL NOT NULL DEFAULT 0, `maxSpeedKmh` INTEGER, " +
+                    "`bikeId` INTEGER, `mode` TEXT NOT NULL DEFAULT 'ROAD')"
+            )
+            db.execSQL(
+                "INSERT INTO rides (id, startedAtMillis, endedAtMillis, distanceMeters, mode) " +
+                    "VALUES (1, 1000, 8000, 99.0, 'ROAD')"
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `track_points` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`rideId` INTEGER NOT NULL, `latitude` REAL NOT NULL, " +
+                    "`longitude` REAL NOT NULL, `altitudeMeters` REAL, " +
+                    "`speedMetersPerSecond` REAL, `bearingDegrees` REAL, " +
+                    "`accuracyMeters` REAL NOT NULL, `timestampMillis` INTEGER NOT NULL, " +
+                    "`leanAngleDegrees` REAL, `gForce` REAL, " +
+                    "FOREIGN KEY(`rideId`) REFERENCES `rides`(`id`) " +
+                    "ON UPDATE NO ACTION ON DELETE CASCADE )"
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_track_points_rideId` " +
+                    "ON `track_points` (`rideId`)"
+            )
+            db.execSQL(
+                "INSERT INTO track_points (rideId, latitude, longitude, altitudeMeters, " +
+                    "speedMetersPerSecond, bearingDegrees, accuracyMeters, timestampMillis, " +
+                    "leanAngleDegrees, gForce) " +
+                    "VALUES (1, 1.000, 2.0, NULL, 5.0, NULL, 5.0, 4000, 12.0, 1.1), " +
+                    "(1, 1.001, 2.0, NULL, 20.0, NULL, 5.0, 8000, NULL, NULL)"
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `bikes` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`model` TEXT NOT NULL, `tyres` TEXT NOT NULL, `engineCapacityCc` INTEGER)"
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS room_master_table " +
+                    "(id INTEGER PRIMARY KEY,identity_hash TEXT)"
+            )
+            db.execSQL(
+                "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, ?)",
+                arrayOf(V4_HASH)
+            )
+            db.version = version
+        } finally {
+            db.close()
+        }
     }
 
     private fun createV2Database(file: File) = createLegacyDatabase(file, version = 2, hash = V2_HASH) {
@@ -166,5 +288,6 @@ class MigrationTest {
     private companion object {
         const val V1_HASH = "1ed0c2f775bf15cc34d781255e724808"
         const val V2_HASH = "c3d5741ae0be5a0710759d31334137b0"
+        const val V4_HASH = "ce289a456d0a22095c83149a6ae9fe5a"
     }
 }

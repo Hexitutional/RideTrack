@@ -6,6 +6,8 @@ import com.example.ridetrack.data.local.BikeDao
 import com.example.ridetrack.data.local.MIGRATION_1_2
 import com.example.ridetrack.data.local.MIGRATION_2_3
 import com.example.ridetrack.data.local.MIGRATION_3_4
+import com.example.ridetrack.data.local.MIGRATION_4_5
+import com.example.ridetrack.data.local.MIGRATION_5_6
 import com.example.ridetrack.data.local.RideDao
 import com.example.ridetrack.data.local.RideTrackDatabase
 import dagger.Module
@@ -24,7 +26,13 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): RideTrackDatabase =
         Room.databaseBuilder(context, RideTrackDatabase::class.java, "ridetrack.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(
+                MIGRATION_1_2,
+                MIGRATION_2_3,
+                MIGRATION_3_4,
+                MIGRATION_4_5,
+                MIGRATION_5_6
+            )
             .build()
 
     @Provides

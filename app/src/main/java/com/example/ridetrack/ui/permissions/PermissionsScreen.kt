@@ -1,7 +1,6 @@
 package com.example.ridetrack.ui.permissions
 
 import android.Manifest
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,16 +43,13 @@ import com.example.ridetrack.ui.util.openAppSettings
 /**
  * Explains one permission at a time and asks for it.
  *
- * Two platform behaviours drive the design: a permanently denied permission never shows
- * a dialog again (so the only way forward is system settings), and on Android 11+ the
- * "allow all the time" location option cannot be granted from an in-app dialog at all.
- * Both cases swap the primary button to "Open settings".
+ * A permanently denied permission never shows a dialog again, so the primary button
+ * swaps to "Open settings" to give the rider a way forward.
  */
 @Composable
 fun PermissionsScreen(
     step: PermissionStep,
     steps: List<PermissionStep>,
-    sdkInt: Int,
     onCheck: () -> Unit,
     onSkip: () -> Unit,
     modifier: Modifier = Modifier
@@ -84,9 +79,7 @@ fun PermissionsScreen(
         onDispose { activity?.lifecycle?.removeObserver(observer) }
     }
 
-    // Android 11+ hides "Allow all the time" from the dialog, so settings is the only route.
-    val needsSettings = blocked ||
-        (step == PermissionStep.BackgroundLocation && sdkInt >= Build.VERSION_CODES.R)
+    val needsSettings = blocked
 
     Column(
         modifier = modifier
@@ -167,19 +160,16 @@ fun PermissionsScreen(
 private fun iconFor(step: PermissionStep) = when (step) {
     PermissionStep.Location -> Icons.Filled.LocationOn
     PermissionStep.Notifications -> Icons.Filled.Notifications
-    PermissionStep.BackgroundLocation -> Icons.Filled.Settings
 }
 
 private fun titleFor(step: PermissionStep) = when (step) {
     PermissionStep.Location -> R.string.permissions_location_title
     PermissionStep.Notifications -> R.string.permissions_notifications_title
-    PermissionStep.BackgroundLocation -> R.string.permissions_background_title
 }
 
 private fun bodyFor(step: PermissionStep) = when (step) {
     PermissionStep.Location -> R.string.permissions_location_body
     PermissionStep.Notifications -> R.string.permissions_notifications_body
-    PermissionStep.BackgroundLocation -> R.string.permissions_background_body
 }
 
 private fun permissionsFor(step: PermissionStep): List<String> = when (step) {
@@ -190,5 +180,4 @@ private fun permissionsFor(step: PermissionStep): List<String> = when (step) {
     )
 
     PermissionStep.Notifications -> listOf(Manifest.permission.POST_NOTIFICATIONS)
-    PermissionStep.BackgroundLocation -> listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
 }

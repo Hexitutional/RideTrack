@@ -4,17 +4,14 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,14 +25,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.ridetrack.R
-import com.example.ridetrack.ui.components.LabeledValue
 import com.example.ridetrack.ui.util.findComponentActivity
-import kotlin.math.roundToInt
 
 /**
- * Settings destination: lean-angle calibration (live readout plus a one-tap "this is
- * upright" capture) and the Notification-access entry point for music controls. Sensors
- * run only while this screen is resumed.
+ * Settings destination: bike profiles and the Notification-access entry point for music
+ * controls. Lean calibration happens automatically during each ride's start countdown.
  */
 @Composable
 fun SettingsScreen(
@@ -49,7 +43,6 @@ fun SettingsScreen(
     LaunchedEffect(activity, viewModel) {
         activity?.lifecycle?.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             viewModel.onScreenResumed()
-            viewModel.attitudeReadings().collect(viewModel::onReading)
         }
     }
 
@@ -65,71 +58,6 @@ fun SettingsScreen(
             onSave = viewModel::saveBike,
             onDelete = viewModel::deleteBike
         )
-        Text(
-            text = stringResource(R.string.settings_calibration_title),
-            style = MaterialTheme.typography.headlineSmall
-        )
-        Text(
-            text = stringResource(R.string.settings_calibration_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(32.dp)
-            ) {
-                val attitude = state.liveAttitude
-                LabeledValue(
-                    label = stringResource(R.string.hud_lean),
-                    value = when {
-                        attitude == null -> stringResource(R.string.map_speed_unavailable)
-                        attitude.leanAngleDegrees >= 0f -> stringResource(
-                            R.string.hud_lean_right_format,
-                            attitude.leanAngleDegrees.roundToInt()
-                        )
-
-                        else -> stringResource(
-                            R.string.hud_lean_left_format,
-                            (-attitude.leanAngleDegrees).roundToInt()
-                        )
-                    }
-                )
-                LabeledValue(
-                    label = stringResource(R.string.hud_g),
-                    value = attitude
-                        ?.let { stringResource(R.string.hud_g_format, it.gForce) }
-                        ?: stringResource(R.string.map_speed_unavailable)
-                )
-            }
-        }
-        Text(
-            text = stringResource(
-                if (state.isCalibrated) R.string.settings_calibrated
-                else R.string.settings_not_calibrated
-            ),
-            style = MaterialTheme.typography.labelMedium,
-            color = if (state.isCalibrated) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            }
-        )
-        Button(
-            onClick = viewModel::onCalibrate,
-            enabled = state.liveAttitude != null,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-        ) {
-            Text(stringResource(R.string.settings_calibrate_button))
-        }
-
         Text(
             text = stringResource(R.string.settings_music_title),
             style = MaterialTheme.typography.headlineSmall

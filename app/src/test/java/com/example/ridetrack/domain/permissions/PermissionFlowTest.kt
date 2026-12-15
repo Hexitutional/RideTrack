@@ -5,9 +5,9 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * Locks down the permission ordering rules. A wrong order is not a cosmetic bug: asking
- * for background location before foreground location is ignored by the platform, and
- * asking for notifications below Android 13 does nothing at all.
+ * Locks down the permission flow rules: location first, notifications only on Android 13+
+ * and never background location (the location-typed foreground service handles screen-off
+ * recording with while-in-use access).
  */
 class PermissionFlowTest {
 
@@ -31,9 +31,9 @@ class PermissionFlowTest {
     }
 
     @Test
-    fun backgroundLocationComesLast() {
+    fun nothingIsLeftAfterLocationAndNotifications() {
         val granted = setOf(PermissionStep.Location, PermissionStep.Notifications)
-        assertEquals(PermissionStep.BackgroundLocation, nextStep(sdkInt = 34, granted = granted))
+        assertNull(nextStep(sdkInt = 34, granted = granted))
     }
 
     @Test
@@ -43,18 +43,18 @@ class PermissionFlowTest {
     }
 
     @Test
-    fun notificationsAreNeverRequestedBelowAndroid13() {
+    fun stepsAreLocationThenNotificationsOnModernAndroid() {
         assertEquals(
-            listOf(PermissionStep.Location, PermissionStep.BackgroundLocation),
-            PermissionFlow.stepsFor(sdkInt = 32)
+            listOf(PermissionStep.Location, PermissionStep.Notifications),
+            PermissionFlow.stepsFor(sdkInt = 34)
         )
     }
 
     @Test
-    fun backgroundLocationIsNeverRequestedBelowAndroid10() {
+    fun notificationsAreNeverRequestedBelowAndroid13() {
         assertEquals(
             listOf(PermissionStep.Location),
-            PermissionFlow.stepsFor(sdkInt = 28)
+            PermissionFlow.stepsFor(sdkInt = 32)
         )
     }
 
@@ -85,6 +85,6 @@ class PermissionFlowTest {
         // A rider who skipped location and later granted it must not see the step again.
         val granted = setOf(PermissionStep.Location, PermissionStep.Notifications)
         val skipped = setOf(PermissionStep.Location)
-        assertEquals(PermissionStep.BackgroundLocation, nextStep(sdkInt = 34, granted = granted, skipped = skipped))
+        assertNull(nextStep(sdkInt = 34, granted = granted, skipped = skipped))
     }
 }

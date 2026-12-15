@@ -31,6 +31,15 @@ object AttitudeCalculator {
     fun leanDegrees(rawRollDegrees: Float, calibrationOffsetDegrees: Float): Float =
         normalizeDegrees(rawRollDegrees - calibrationOffsetDegrees)
 
+    /**
+     * Raw roll for a still mount, averaged over accumulated X/Y samples so vibration and
+     * bumps cancel out without wrap-around issues near ±180°. Null when there are none.
+     */
+    fun averagedRollDegrees(xTotal: Float, yTotal: Float, sampleCount: Int): Float? {
+        if (sampleCount <= 0) return null
+        return rawRollDegrees(xTotal / sampleCount, yTotal / sampleCount)
+    }
+
     fun sample(x: Float, y: Float, z: Float, calibrationOffsetDegrees: Float): AttitudeSample =
         AttitudeSample(
             leanAngleDegrees = leanDegrees(rawRollDegrees(x, y), calibrationOffsetDegrees),

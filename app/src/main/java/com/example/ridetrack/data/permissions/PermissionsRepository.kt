@@ -24,7 +24,6 @@ class PermissionsRepository @Inject constructor(
     fun isGranted(step: PermissionStep): Boolean = when (step) {
         PermissionStep.Location -> isLocationGranted()
         PermissionStep.Notifications -> isNotificationGranted()
-        PermissionStep.BackgroundLocation -> isBackgroundLocationGranted()
     }
 
     /**
@@ -38,10 +37,6 @@ class PermissionsRepository @Inject constructor(
     private fun isNotificationGranted(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             isGranted(Manifest.permission.POST_NOTIFICATIONS)
-
-    private fun isBackgroundLocationGranted(): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
-            isGranted(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
 
     private fun isGranted(permission: String): Boolean =
         ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED

@@ -125,6 +125,13 @@ fun MapScreen(
         }
     }
 
+    // The start countdown doubles as calibration: the sensor runs only while it is up.
+    LaunchedEffect(viewModel, countdown != null) {
+        if (countdown != null) {
+            viewModel.calibrationReadings().collect(viewModel::onCalibrationReading)
+        }
+    }
+
     // A mounted phone must not dim and lock while the rider is recording.
     DisposableEffect(activity, recording) {
         val window = activity?.window
@@ -240,7 +247,7 @@ private fun CountdownOverlay(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = stringResource(R.string.ride_countdown_ready),
+                text = stringResource(R.string.ride_countdown_calibrating),
                 style = MaterialTheme.typography.titleMedium,
                 color = Color.White
             )

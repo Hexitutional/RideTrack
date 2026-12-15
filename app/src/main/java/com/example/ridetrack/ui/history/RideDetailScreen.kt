@@ -206,7 +206,7 @@ private fun RideDetailContent(
             val samples: List<RideSample> = remember(ride, state.points) {
                 buildRideSamples(ride, state.points)
             }
-            RideChartsSection(samples = samples)
+            RideChartsSection(samples = samples, speedMaxKmh = ride.maxSpeedKmh)
         }
         Button(
             onClick = onExportClick,

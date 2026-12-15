@@ -9,11 +9,9 @@
 
     <string name="permissions_step">Step %1$d of %2$d</string>
     <string name="permissions_location_title">Share your location</string>
-    <string name="permissions_location_body">RideTrack shows your position on the map and records the route you ride. Android will ask which option you want — &quot;While using the app&quot; is enough to start.</string>
+    <string name="permissions_location_body">RideTrack shows your position on the map and records the route you ride. Android will ask which option you want — &quot;While using the app&quot; is enough, including while the ride notification is showing.</string>
     <string name="permissions_notifications_title">Allow ride notifications</string>
     <string name="permissions_notifications_body">While a ride is recording, the app must show a permanent notification. Android only allows that with your permission.</string>
-    <string name="permissions_background_title">Record with the screen off</string>
-    <string name="permissions_background_body">Location access set to &quot;Allow all the time&quot; keeps recording while your phone stays in your pocket. This one is set in system settings, not in a popup.</string>
     <string name="permissions_allow">Allow</string>
     <string name="permissions_open_settings">Open settings</string>
     <string name="permissions_not_now">Not now</string>
@@ -49,11 +47,6 @@
     <string name="hud_lean_left_format">%1$d° L</string>
     <string name="hud_g_format">%1$.1f g</string>
 
-    <string name="settings_calibration_title">Lean angle calibration</string>
-    <string name="settings_calibration_body">Lean angle only means something if RideTrack knows what upright looks like on your mount. Mount the phone upright in portrait, facing you. Stand the bike upright and hold still, then tap Calibrate.</string>
-    <string name="settings_calibrated">Calibrated</string>
-    <string name="settings_not_calibrated">Not calibrated yet — lean angles use a default reference</string>
-    <string name="settings_calibrate_button">Calibrate while upright</string>
 
     <string name="history_empty">No rides yet. Start recording from the Map tab.</string>
     <string name="history_row_meta">%1$s · %2$s</string>
@@ -117,7 +110,7 @@
     <string name="ride_setup_no_bikes">No bikes added yet — add one in Settings.</string>
     <string name="ride_setup_start">Start</string>
     <string name="ride_setup_cancel">Cancel</string>
-    <string name="ride_countdown_ready">Get ready</string>
+    <string name="ride_countdown_calibrating">Hold the bike upright — calibrating</string>
 
     <string name="detail_mode">Mode</string>
     <string name="detail_bike">Bike</string>

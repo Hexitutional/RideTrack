@@ -44,6 +44,33 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
     }
 }
 
+/**
+ * Flips stored lean angles as part of the v5 roll-sign change. That sign proved wrong,
+ * so [MIGRATION_5_6] flips them back; together they leave v4 data unchanged.
+ */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        negateStoredLeanAngles(db)
+    }
+}
+
+/**
+ * Restores the original lean sign convention: rides migrated to v5 and rides recorded on
+ * v5 both hold negated angles, so negating once more makes left/right correct again.
+ */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        negateStoredLeanAngles(db)
+    }
+}
+
+private fun negateStoredLeanAngles(db: SupportSQLiteDatabase) {
+    db.execSQL(
+        "UPDATE track_points SET leanAngleDegrees = -leanAngleDegrees " +
+            "WHERE leanAngleDegrees IS NOT NULL"
+    )
+}
+
 private fun backfillRideSummaries(db: SupportSQLiteDatabase) {
     val rideIds = mutableListOf<Long>()
     db.query("SELECT id FROM rides").use { cursor ->

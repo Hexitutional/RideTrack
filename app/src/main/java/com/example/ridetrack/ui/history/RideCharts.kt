@@ -41,6 +41,7 @@ private val LeftLeanColor = Color(0xFF64B5F6)
 @Composable
 fun RideChartsSection(
     samples: List<RideSample>,
+    speedMaxKmh: Int? = null,
     modifier: Modifier = Modifier
 ) {
     if (samples.isEmpty()) return
@@ -64,14 +65,17 @@ fun RideChartsSection(
     ) {
         if (speedPoints.size >= 2) {
             val maxSpeed = speedPoints.maxOf { it.second }
+            // The plotted trace is downsampled, so use the ride-wide max for the summary
+            // to keep it identical to the detail screen's "Max" figure.
+            val summaryKmh = speedMaxKmh ?: maxSpeed.roundToInt()
             ChartCard(
                 title = stringResource(R.string.chart_speed),
-                summary = stringResource(R.string.chart_speed_summary, maxSpeed.roundToInt())
+                summary = stringResource(R.string.chart_speed_summary, summaryKmh)
             ) {
                 LineChart(
                     points = speedPoints,
                     yMin = 0f,
-                    yMax = max(10f, maxSpeed * 1.1f),
+                    yMax = max(10f, maxOf(maxSpeed, summaryKmh.toFloat()) * 1.1f),
                     color = MaterialTheme.colorScheme.primary
                 )
             }

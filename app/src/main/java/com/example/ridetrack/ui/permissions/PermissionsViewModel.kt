@@ -18,8 +18,7 @@ import javax.inject.Inject
  */
 data class PermissionsUiState(
     val step: PermissionStep? = null,
-    val steps: List<PermissionStep> = emptyList(),
-    val sdkInt: Int = Build.VERSION.SDK_INT
+    val steps: List<PermissionStep> = emptyList()
 )
 
 /**
@@ -52,8 +51,7 @@ class PermissionsViewModel @Inject constructor(
                 isGranted = repository::isGranted,
                 skipped = skipped
             ),
-            steps = PermissionFlow.stepsFor(sdkInt),
-            sdkInt = sdkInt
+            steps = PermissionFlow.stepsFor(sdkInt)
         )
     }
 
