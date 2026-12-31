@@ -65,10 +65,19 @@ class AttitudeCalculatorTest {
     }
 
     @Test
-    fun leanWrapsAcrossHalfTurn() {
-        assertEquals(150f, AttitudeCalculator.leanDegrees(170f, 20f), 0.001f)
-        assertEquals(170f, AttitudeCalculator.leanDegrees(-170f, 20f), 0.001f)
-        assertEquals(-170f, AttitudeCalculator.leanDegrees(170f, -20f), 0.001f)
+    fun leanSaturatesBeyondNinetyDegrees() {
+        assertEquals(90f, AttitudeCalculator.leanDegrees(170f, 20f), 0.001f)
+        assertEquals(90f, AttitudeCalculator.leanDegrees(-170f, 20f), 0.001f)
+        assertEquals(-90f, AttitudeCalculator.leanDegrees(170f, -20f), 0.001f)
+        assertEquals(90f, AttitudeCalculator.leanDegrees(120f, 0f), 0.001f)
+        assertEquals(-90f, AttitudeCalculator.leanDegrees(-120f, 0f), 0.001f)
+    }
+
+    @Test
+    fun leanWrapsThenClampsInsideTheBand() {
+        assertEquals(70f, AttitudeCalculator.leanDegrees(170f, 100f), 0.001f)
+        assertEquals(-70f, AttitudeCalculator.leanDegrees(-170f, -100f), 0.001f)
+        assertEquals(-170f, AttitudeCalculator.normalizeDegrees(190f), 0.001f)
     }
 
     @Test

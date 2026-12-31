@@ -8,6 +8,7 @@ import com.example.ridetrack.data.local.MIGRATION_2_3
 import com.example.ridetrack.data.local.MIGRATION_3_4
 import com.example.ridetrack.data.local.MIGRATION_4_5
 import com.example.ridetrack.data.local.MIGRATION_5_6
+import com.example.ridetrack.data.local.MIGRATION_6_7
 import com.example.ridetrack.data.local.RideDao
 import com.example.ridetrack.data.local.RideTrackDatabase
 import dagger.Module
@@ -31,7 +32,8 @@ object DatabaseModule {
                 MIGRATION_2_3,
                 MIGRATION_3_4,
                 MIGRATION_4_5,
-                MIGRATION_5_6
+                MIGRATION_5_6,
+                MIGRATION_6_7
             )
             .build()
 

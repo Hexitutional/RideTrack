@@ -9,7 +9,7 @@ import androidx.room.RoomDatabase
  */
 @Database(
     entities = [RideEntity::class, TrackPointEntity::class, BikeEntity::class],
-    version = 6
+    version = 7
 )
 abstract class RideTrackDatabase : RoomDatabase() {
     abstract fun rideDao(): RideDao

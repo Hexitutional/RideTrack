@@ -34,7 +34,8 @@ class MigrationTest {
                 MIGRATION_2_3,
                 MIGRATION_3_4,
                 MIGRATION_4_5,
-                MIGRATION_5_6
+                MIGRATION_5_6,
+                MIGRATION_6_7
             )
             .build()
         try {
@@ -69,7 +70,8 @@ class MigrationTest {
                 MIGRATION_2_3,
                 MIGRATION_3_4,
                 MIGRATION_4_5,
-                MIGRATION_5_6
+                MIGRATION_5_6,
+                MIGRATION_6_7
             )
             .build()
         try {
@@ -119,7 +121,8 @@ class MigrationTest {
                 MIGRATION_2_3,
                 MIGRATION_3_4,
                 MIGRATION_4_5,
-                MIGRATION_5_6
+                MIGRATION_5_6,
+                MIGRATION_6_7
             )
             .build()
         try {
@@ -146,7 +149,8 @@ class MigrationTest {
                 MIGRATION_2_3,
                 MIGRATION_3_4,
                 MIGRATION_4_5,
-                MIGRATION_5_6
+                MIGRATION_5_6,
+                MIGRATION_6_7
             )
             .build()
         try {
@@ -155,6 +159,38 @@ class MigrationTest {
             assertEquals(-12f, points.first().leanAngleDegrees!!, 0.001f)
             assertNull(points.last().leanAngleDegrees)
             assertEquals(1.1f, points.first().gForce!!, 0.001f)
+        } finally {
+            room.close()
+            context.deleteDatabase(databaseName)
+        }
+    }
+
+    @Test
+    fun migratesFrom6To7ClampingStoredLeanAngles() {
+        val databaseName = "migration-6-7-test.db"
+        context.deleteDatabase(databaseName)
+        createAttitudeDatabase(
+            context.getDatabasePath(databaseName),
+            version = 6,
+            leanAngles = listOf(120.0, -110.0)
+        )
+
+        val room = Room.databaseBuilder(context, RideTrackDatabase::class.java, databaseName)
+            .addMigrations(
+                MIGRATION_1_2,
+                MIGRATION_2_3,
+                MIGRATION_3_4,
+                MIGRATION_4_5,
+                MIGRATION_5_6,
+                MIGRATION_6_7
+            )
+            .build()
+        try {
+            val points = runBlocking { room.rideDao().getPoints(1L) }
+            assertEquals(2, points.size)
+            assertEquals(90f, points[0].leanAngleDegrees!!, 0.001f)
+            assertEquals(-90f, points[1].leanAngleDegrees!!, 0.001f)
+            assertEquals(1.1f, points[0].gForce!!, 0.001f)
         } finally {
             room.close()
             context.deleteDatabase(databaseName)
@@ -172,7 +208,11 @@ class MigrationTest {
         )
     }
 
-    private fun createAttitudeDatabase(file: File, version: Int) {
+    private fun createAttitudeDatabase(
+        file: File,
+        version: Int,
+        leanAngles: List<Double?> = listOf(12.0, null)
+    ) {
         file.parentFile?.mkdirs()
         val db = SQLiteDatabase.openOrCreateDatabase(file, null)
         try {
@@ -202,13 +242,23 @@ class MigrationTest {
                 "CREATE INDEX IF NOT EXISTS `index_track_points_rideId` " +
                     "ON `track_points` (`rideId`)"
             )
-            db.execSQL(
-                "INSERT INTO track_points (rideId, latitude, longitude, altitudeMeters, " +
-                    "speedMetersPerSecond, bearingDegrees, accuracyMeters, timestampMillis, " +
-                    "leanAngleDegrees, gForce) " +
-                    "VALUES (1, 1.000, 2.0, NULL, 5.0, NULL, 5.0, 4000, 12.0, 1.1), " +
-                    "(1, 1.001, 2.0, NULL, 20.0, NULL, 5.0, 8000, NULL, NULL)"
-            )
+            val sampleRows = listOf(4_000L to 5.0, 8_000L to 20.0)
+            sampleRows.forEachIndexed { index, (timestamp, speed) ->
+                val lean = leanAngles.getOrNull(index)
+                db.execSQL(
+                    "INSERT INTO track_points (rideId, latitude, longitude, altitudeMeters, " +
+                        "speedMetersPerSecond, bearingDegrees, accuracyMeters, timestampMillis, " +
+                        "leanAngleDegrees, gForce) " +
+                        "VALUES (1, ?, 2.0, NULL, ?, NULL, 5.0, ?, ?, ?)",
+                    arrayOf<Any?>(
+                        1.0 + index * 0.001,
+                        speed,
+                        timestamp,
+                        lean,
+                        if (lean != null) 1.1 else null
+                    )
+                )
+            }
             db.execSQL(
                 "CREATE TABLE IF NOT EXISTS `bikes` (" +
                     "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +

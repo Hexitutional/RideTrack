@@ -16,6 +16,9 @@ object AttitudeCalculator {
 
     const val STANDARD_GRAVITY = 9.80665f
 
+    /** Largest lean the app reports on either side, in degrees. */
+    const val MAX_LEAN_DEGREES = 90f
+
     /** Total acceleration in g, gravity included: 1.0 at rest. */
     fun gForce(x: Float, y: Float, z: Float): Float =
         sqrt(x * x + y * y + z * z) / STANDARD_GRAVITY
@@ -27,9 +30,16 @@ object AttitudeCalculator {
     fun rawRollDegrees(x: Float, y: Float): Float =
         Math.toDegrees(atan2(-x.toDouble(), y.toDouble())).toFloat()
 
-    /** Lean relative to the calibrated upright, wrapped to -180..180. */
+    /**
+     * Lean relative to the calibrated upright, saturated to -90..90.
+     *
+     * The roll difference is first wrapped to -180..180 so a reading on the far side of
+     * ±180 still pairs with its nearest offset, then clamped: a bike's lean relative to
+     * upright cannot pass ±90, and values beyond that mean the phone rolled past
+     * horizontal or the offset was far off, which must not surface as a bogus 100°+ lean.
+     */
     fun leanDegrees(rawRollDegrees: Float, calibrationOffsetDegrees: Float): Float =
-        normalizeDegrees(rawRollDegrees - calibrationOffsetDegrees)
+        normalizeDegrees(rawRollDegrees - calibrationOffsetDegrees).coerceIn(-MAX_LEAN_DEGREES, MAX_LEAN_DEGREES)
 
     /**
      * Raw roll for a still mount, averaged over accumulated X/Y samples so vibration and

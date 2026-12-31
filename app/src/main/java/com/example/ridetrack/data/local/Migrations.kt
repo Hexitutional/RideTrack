@@ -64,6 +64,21 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
     }
 }
 
+/**
+ * Clamps stored lean angles to the physically meaningful -90..90 range. Earlier builds
+ * wrapped past-horizontal rolls into ±180, leaving rides with bogus 100°+ leans.
+ */
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "UPDATE track_points SET leanAngleDegrees = " +
+                "MAX(-90.0, MIN(90.0, leanAngleDegrees)) " +
+                "WHERE leanAngleDegrees IS NOT NULL " +
+                "AND (leanAngleDegrees > 90.0 OR leanAngleDegrees < -90.0)"
+        )
+    }
+}
+
 private fun negateStoredLeanAngles(db: SupportSQLiteDatabase) {
     db.execSQL(
         "UPDATE track_points SET leanAngleDegrees = -leanAngleDegrees " +
